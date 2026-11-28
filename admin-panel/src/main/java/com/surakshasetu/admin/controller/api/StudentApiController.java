@@ -1,3 +1,4 @@
+
 package com.surakshasetu.admin.controller.api;
 
 import java.io.IOException;
@@ -6,6 +7,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.UUID;
+
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -35,7 +38,6 @@ public class StudentApiController {
     private final StudentRepository studentRepository;
     private final PasswordEncoder passwordEncoder;
 
-
     public StudentApiController(
             StudentRepository studentRepository,
             PasswordEncoder passwordEncoder) {
@@ -44,36 +46,25 @@ public class StudentApiController {
         this.passwordEncoder = passwordEncoder;
     }
 
-
-    // =====================================================
     // STUDENT LOGIN
-    // =====================================================
-
     @PostMapping("/login")
     public ResponseEntity<StudentLoginResponse> login(
-            @RequestBody StudentLoginRequest request) {
+            @RequestBody StudentLoginRequest request,
+            HttpSession session) {
 
-        Student student =
-                studentRepository
-                        .findByEnrollmentNo(
-                                request.getEnrollmentNo()
-                        )
-                        .orElse(null);
-
+        Student student = studentRepository
+                .findByEnrollmentNo(request.getEnrollmentNo())
+                .orElse(null);
 
         if (student == null) {
-
             return ResponseEntity.ok(
                     new StudentLoginResponse(
                             false,
                             "Invalid enrollment number or password",
-                            null,
-                            null,
-                            null
+                            null, null, null
                     )
             );
         }
-
 
         if (!passwordEncoder.matches(
                 request.getPassword(),
@@ -83,43 +74,37 @@ public class StudentApiController {
                     new StudentLoginResponse(
                             false,
                             "Invalid enrollment number or password",
-                            null,
-                            null,
-                            null
+                            null, null, null
                     )
             );
         }
 
-
         if (!student.isActive()) {
-
             return ResponseEntity.ok(
                     new StudentLoginResponse(
                             false,
                             "Student account is inactive",
-                            null,
-                            null,
-                            null
+                            null, null, null
                     )
             );
         }
 
-
-        String studentName =
-                student.getFirstName();
-
+        String studentName = student.getFirstName();
 
         if (student.getMiddleName() != null
                 && !student.getMiddleName().isBlank()) {
-
-            studentName +=
-                    " " + student.getMiddleName();
+            studentName += " " + student.getMiddleName();
         }
 
+        studentName += " " + student.getLastName();
 
-        studentName +=
-                " " + student.getLastName();
+        // Store authenticated student information in session
+        session.setAttribute("STUDENT_ID", student.getId());
+        session.setAttribute("STUDENT_NAME", studentName);
+        session.setAttribute("STUDENT_ENROLLMENT", student.getEnrollmentNo());
 
+        System.out.println("Student Session Created: " + session.getId()
+                + " | Student ID: " + student.getId());
 
         return ResponseEntity.ok(
                 new StudentLoginResponse(
@@ -132,269 +117,140 @@ public class StudentApiController {
         );
     }
 
+    // STUDENT LOGOUT
+    @PostMapping("/logout")
+    public ResponseEntity<StudentLoginResponse> logout(
+            HttpSession session) {
 
-    // =====================================================
+        session.invalidate();
+
+        return ResponseEntity.ok(
+                new StudentLoginResponse(
+                        true,
+                        "Student logout successful",
+                        null, null, null
+                )
+        );
+    }
+
     // UPLOAD / CHANGE STUDENT PHOTO
-    // =====================================================
-
     @PostMapping(
             value = "/{id}/photo",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE
     )
     public ResponseEntity<Student> uploadPhoto(
-
             @PathVariable Long id,
-
-            @RequestParam("photo")
-            MultipartFile photo) {
-
+            @RequestParam("photo") MultipartFile photo) {
 
         Optional<Student> optionalStudent =
                 studentRepository.findById(id);
 
-
         if (optionalStudent.isEmpty()) {
-
-            return ResponseEntity
-                    .notFound()
-                    .build();
+            return ResponseEntity.notFound().build();
         }
 
-
-        if (photo == null ||
-                photo.isEmpty()) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .build();
+        if (photo == null || photo.isEmpty()) {
+            return ResponseEntity.badRequest().build();
         }
-
 
         try {
+            Path uploadDirectory = Paths.get("uploads", "students");
 
-            // =========================================
-            // UPLOAD DIRECTORY
-            // =========================================
+            Files.createDirectories(uploadDirectory);
 
-            Path uploadDirectory =
-                    Paths.get(
-                            "uploads",
-                            "students"
-                    );
-
-
-            Files.createDirectories(
-                    uploadDirectory
-            );
-
-
-            // =========================================
-            // FILE EXTENSION
-            // =========================================
-
-            String originalName =
-                    photo.getOriginalFilename();
-
-
+            String originalName = photo.getOriginalFilename();
             String extension = "";
 
-
-            if (originalName != null
-                    && originalName.contains(".")) {
-
-                extension =
-                        originalName.substring(
-                                originalName.lastIndexOf(".")
-                        );
+            if (originalName != null && originalName.contains(".")) {
+                extension = originalName.substring(
+                        originalName.lastIndexOf("."));
             }
 
+            String fileName = "student_" + id + "_"
+                    + UUID.randomUUID() + extension;
 
-            // =========================================
-            // UNIQUE FILE NAME
-            // =========================================
+            Path filePath = uploadDirectory.resolve(fileName);
 
-            String fileName =
-                    "student_"
-                    + id
-                    + "_"
-                    + UUID.randomUUID()
-                    + extension;
+            Files.write(filePath, photo.getBytes());
 
+            Student student = optionalStudent.get();
+            student.setPhoto(fileName);
 
-            // =========================================
-            // SAVE FILE
-            // =========================================
+            Student updatedStudent = studentRepository.save(student);
 
-            Path filePath =
-                    uploadDirectory.resolve(
-                            fileName
-                    );
-
-
-            Files.write(
-                    filePath,
-                    photo.getBytes()
-            );
-
-
-            // =========================================
-            // UPDATE DATABASE
-            // =========================================
-
-            Student student =
-                    optionalStudent.get();
-
-
-            student.setPhoto(
-                    fileName
-            );
-
-
-            Student updatedStudent =
-                    studentRepository.save(
-                            student
-                    );
-
-
-            return ResponseEntity.ok(
-                    updatedStudent
-            );
-
+            return ResponseEntity.ok(updatedStudent);
 
         } catch (IOException e) {
-
             e.printStackTrace();
-
-            return ResponseEntity
-                    .internalServerError()
-                    .build();
+            return ResponseEntity.internalServerError().build();
         }
     }
 
-
-    // =====================================================
     // GET STUDENT PHOTO
-    // =====================================================
-
     @GetMapping("/{id}/photo")
     public ResponseEntity<Resource> getPhoto(
             @PathVariable Long id) {
 
-
         Optional<Student> optionalStudent =
                 studentRepository.findById(id);
 
-
         if (optionalStudent.isEmpty()) {
-
-            return ResponseEntity
-                    .notFound()
-                    .build();
+            return ResponseEntity.notFound().build();
         }
 
-
-        Student student =
-                optionalStudent.get();
-
+        Student student = optionalStudent.get();
 
         if (student.getPhoto() == null
                 || student.getPhoto().isBlank()) {
-
-            return ResponseEntity
-                    .notFound()
-                    .build();
+            return ResponseEntity.notFound().build();
         }
 
-
         try {
-
-            Path filePath =
-                    Paths.get(
-                            "uploads",
-                            "students",
-                            student.getPhoto()
-                    );
-
+            Path filePath = Paths.get(
+                    "uploads",
+                    "students",
+                    student.getPhoto()
+            );
 
             if (!Files.exists(filePath)) {
-
-                return ResponseEntity
-                        .notFound()
-                        .build();
+                return ResponseEntity.notFound().build();
             }
 
+            Resource resource = new UrlResource(filePath.toUri());
 
-            Resource resource =
-                    new UrlResource(
-                            filePath.toUri()
-                    );
-
-
-            String contentType =
-                    Files.probeContentType(
-                            filePath
-                    );
-
+            String contentType = Files.probeContentType(filePath);
 
             if (contentType == null) {
-
-                contentType =
-                        "application/octet-stream";
+                contentType = "application/octet-stream";
             }
 
-
             return ResponseEntity.ok()
-                    .contentType(
-                            MediaType.parseMediaType(
-                                    contentType
-                            )
-                    )
+                    .contentType(MediaType.parseMediaType(contentType))
                     .header(
                             HttpHeaders.CONTENT_DISPOSITION,
-                            "inline; filename=\""
-                                    + student.getPhoto()
-                                    + "\""
+                            "inline; filename=\"" + student.getPhoto() + "\""
                     )
                     .body(resource);
 
-
         } catch (Exception e) {
-
             e.printStackTrace();
-
-            return ResponseEntity
-                    .internalServerError()
-                    .build();
+            return ResponseEntity.internalServerError().build();
         }
     }
 
-
-    // =====================================================
     // DELETE STUDENT
-    // =====================================================
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteStudent(
             @PathVariable Long id) {
 
-
-        Optional<Student> student =
-                studentRepository.findById(id);
-
+        Optional<Student> student = studentRepository.findById(id);
 
         if (student.isEmpty()) {
-
-            return ResponseEntity
-                    .notFound()
-                    .build();
+            return ResponseEntity.notFound().build();
         }
-
 
         studentRepository.deleteById(id);
 
-
-        return ResponseEntity
-                .noContent()
-                .build();
+        return ResponseEntity.noContent().build();
     }
 }

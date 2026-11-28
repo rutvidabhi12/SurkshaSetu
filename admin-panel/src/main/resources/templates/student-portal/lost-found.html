@@ -1,40 +1,44 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Lost & Found | SurakshaSetu</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
     <link rel="stylesheet" th:href="@{/css/student-portal.css}">
 
     <style>
-        body {
-            background: #f4f7fb;
-            color: #1e293b;
-            font-family: Arial, sans-serif;
-        }
-
         .page-container {
-            max-width: 1100px;
-            margin: 35px auto;
-            padding: 16px;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
         }
 
         .page-header {
-            background: #fff;
-            padding: 28px;
-            border-radius: 16px;
-            box-shadow: 0 5px 20px rgba(15, 23, 42, .06);
+            background: #ffffff;
+            padding: 26px;
+            border-radius: 14px;
+            border: 1px solid #e5eaf1;
+            box-shadow: 0 4px 15px rgba(15, 23, 42, .04);
+        }
+
+        .page-header h2 {
+            color: #17345b;
+            font-size: 26px;
         }
 
         .item-card {
             background: #fff;
             border: 1px solid #e2e8f0;
             border-radius: 14px;
-            padding: 22px;
             height: 100%;
+            overflow: hidden;
             transition: transform .2s, box-shadow .2s;
         }
 
@@ -43,16 +47,43 @@
             box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
         }
 
+        .item-photo {
+            width: 100%;
+            height: 210px;
+            display: block;
+            object-fit: cover;
+            background: #edf1f7;
+        }
+
+        .photo-placeholder {
+            width: 100%;
+            height: 210px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #64748b;
+            background: #edf1f7;
+        }
+
+        .photo-placeholder span:first-child {
+            font-size: 35px;
+        }
+
+        .item-card-content {
+            padding: 20px;
+        }
+
         .item-icon {
-            width: 55px;
-            height: 55px;
-            border-radius: 12px;
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 27px;
+            font-size: 24px;
             background: #eaf2ff;
-            margin-bottom: 16px;
         }
 
         .stat-card {
@@ -60,9 +91,11 @@
             border-radius: 12px;
             padding: 18px;
             border: 1px solid #e2e8f0;
+            height: 100%;
         }
 
-        .form-control, .form-select {
+        .form-control,
+        .form-select {
             padding: 11px 12px;
             border-radius: 9px;
         }
@@ -76,304 +109,543 @@
             color: #64748b;
         }
 
-        @media (max-width: 576px) {
-            .page-container {
-                margin: 15px auto;
-                padding: 12px;
-            }
+        .image-upload-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            background: #f8fafc;
+        }
 
+        .image-preview {
+            display: none;
+            width: 100%;
+            max-height: 240px;
+            object-fit: contain;
+            margin-top: 14px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+        }
+
+        @media (max-width: 576px) {
             .page-header {
                 padding: 20px;
             }
+
+            .item-photo,
+            .photo-placeholder {
+                height: 200px;
+            }
         }
+
+        /* Lost & Found Back to Dashboard Button */
+
+.lost-found-back-wrapper {
+    margin-bottom: 16px;
+}
+
+.lost-found-back-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border: 1px solid #aeb8c4;
+    border-radius: 5px;
+    background: #f5f8fc;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: 0.2s ease;
+}
+
+.lost-found-back-btn:hover {
+    background: #e8eef6;
+    color: #244b75;
+    border-color: #8295aa;
+}
     </style>
 </head>
 
-<body>
-<div class="container page-container">
+<body class="student-dashboard-page">
 
-    <a th:href="@{/student-portal/dashboard}"
-       class="btn btn-outline-secondary mb-3">
-        &larr; Back to Dashboard
-    </a>
+<div class="student-layout">
 
-    <div class="page-header mb-4">
-        <span class="badge text-bg-primary mb-2">Campus Community</span>
-        <h2 class="fw-bold">Lost & Found</h2>
-        <p class="text-secondary mb-0">
-            Lost something on campus or found an item?
-            Check the sample listings below.
-        </p>
-    </div>
+    <!-- Sidebar -->
+    <aside class="student-sidebar">
 
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-md-4">
-            <div class="stat-card">
-                <div class="text-secondary small">Sample Lost Items</div>
-                <h3 class="fw-bold mb-0">2</h3>
-            </div>
+        <a class="student-brand" th:href="@{/student-portal/dashboard}">
+            <span class="student-brand-icon">SS</span>
+            <span>
+                <strong>SurakshaSetu</strong>
+                <small>STUDENT PORTAL</small>
+            </span>
+        </a>
+
+        <div class="sidebar-label">MENU</div>
+
+        <nav class="student-nav">
+
+            <a th:href="@{/student-portal/dashboard}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a th:href="@{/student-portal/complaints}">
+                <span>▤</span> My Complaints
+            </a>
+
+            <a th:href="@{/student-portal/new-complaint}">
+                <span>＋</span> New Complaint
+            </a>
+
+            <a th:href="@{/student-portal/sos}">
+                <span>⚠</span> SOS Emergency
+            </a>
+
+            <a class="active" th:href="@{/student-portal/lost-found}">
+                <span>⌕</span> Lost &amp; Found
+            </a>
+
+            <a th:href="@{/student-portal/profile}">
+                <span>♙</span> My Profile
+            </a>
+
+            <a th:href="@{/student-portal/help}">
+                <span>?</span> Help &amp; Support
+            </a>
+
+        </nav>
+
+        <div class="sidebar-safety-card">
+            <span class="safety-shield">✓</span>
+            <strong>Your safety matters</strong>
+            <p>Stay alert. Stay connected. Keep your campus safe.</p>
         </div>
 
-        <div class="col-6 col-md-4">
-            <div class="stat-card">
-                <div class="text-secondary small">Sample Found Items</div>
-                <h3 class="fw-bold mb-0">2</h3>
-            </div>
-        </div>
+        <a class="student-logout" th:href="@{/student-portal/logout}">
+            <span>↪</span> Logout
+        </a>
 
-        <div class="col-12 col-md-4">
-            <div class="stat-card">
-                <div class="text-secondary small">Portal Status</div>
-                <h5 class="fw-bold text-warning mb-0">Demo Mode</h5>
-            </div>
-        </div>
-    </div>
+    </aside>
 
-    <div class="bg-white rounded-4 p-3 p-md-4 mb-4 border">
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label for="searchInput" class="form-label fw-semibold">
-                    Search items
-                </label>
-                <input type="search"
-                       id="searchInput"
-                       class="form-control"
-                       placeholder="Search by item or location...">
+    <!-- Main Content -->
+    <main class="student-main">
+
+        <!-- Topbar -->
+        <header class="student-topbar">
+
+            <div class="mobile-brand">
+                <span class="student-brand-icon">SS</span>
+                <strong>SurakshaSetu</strong>
             </div>
 
-            <div class="col-md-3">
-                <label for="typeFilter" class="form-label fw-semibold">
-                    Item Type
-                </label>
-                <select id="typeFilter" class="form-select">
-                    <option value="all">All Items</option>
-                    <option value="lost">Lost</option>
-                    <option value="found">Found</option>
-                </select>
+            <div class="topbar-context">
+                <span class="status-dot"></span>
+                Campus Student Portal
             </div>
 
-            <div class="col-md-3 d-flex align-items-end">
-                <button type="button"
-                        class="btn btn-primary w-100"
-                        data-bs-toggle="modal"
-                        data-bs-target="#reportModal">
-                    + Report an Item
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <div class="row g-3" id="itemsContainer">
-
-        <div class="col-md-6 item-column"
-             data-type="lost"
-             data-search="black wallet library student id">
-            <div class="item-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="item-icon">👛</div>
-                    <span class="badge text-bg-danger">Lost</span>
+            <div class="topbar-user">
+                <div class="user-avatar">S</div>
+                <div>
+                    <strong>Student</strong>
+                    <small>Student Account</small>
                 </div>
-                <h5 class="fw-bold">Black Wallet</h5>
-                <p class="text-secondary small">
-                    A black wallet with personal cards inside.
-                </p>
-                <p class="small mb-2">
-                    <strong>Last seen:</strong> Library
-                </p>
-                <p class="small mb-3">
-                    <strong>Date:</strong> Sample listing
-                </p>
-                <button type="button"
-                        class="btn btn-outline-primary btn-sm"
-                        onclick="showDemoMessage()">
-                    I Found This
-                </button>
             </div>
-        </div>
 
-        <div class="col-md-6 item-column"
-             data-type="found"
-             data-search="blue water bottle classroom">
-            <div class="item-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="item-icon">🧴</div>
-                    <span class="badge text-bg-success">Found</span>
+        </header>
+
+        <!-- Page Content -->
+        <section class="student-content">
+
+            <div class="page-container">
+
+                <!-- Page Header -->
+                <div class="page-header mb-4">
+                    
+                     <!-- Back to Dashboard -->
+                    <div class="lost-found-back-wrapper">
+                        <a th:href="@{/student-portal/dashboard}"
+                        class="lost-found-back-btn">
+                            ← Back to Dashboard
+                        </a>
+                    </div>
+
+                    <span class="badge text-bg-primary mb-2">
+                        Campus Community
+                    </span>
+
+                    <h2 class="fw-bold">Lost &amp; Found</h2>
+
+                    <p class="text-secondary mb-0">
+                        Lost something on campus or found an item?
+                        Check the listings below.
+                    </p>
+
                 </div>
-                <h5 class="fw-bold">Blue Water Bottle</h5>
-                <p class="text-secondary small">
-                    A blue water bottle was found in a classroom.
-                </p>
-                <p class="small mb-2">
-                    <strong>Found at:</strong> Classroom Block
-                </p>
-                <p class="small mb-3">
-                    <strong>Date:</strong> Sample listing
-                </p>
-                <button type="button"
-                        class="btn btn-outline-primary btn-sm"
-                        onclick="showDemoMessage()">
-                    This Is Mine
-                </button>
-            </div>
-        </div>
 
-        <div class="col-md-6 item-column"
-             data-type="lost"
-             data-search="student id card canteen">
-            <div class="item-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="item-icon">🪪</div>
-                    <span class="badge text-bg-danger">Lost</span>
+                <!-- Statistics -->
+                <div class="row g-3 mb-4">
+
+                    <div class="col-6 col-md-4">
+                        <div class="stat-card">
+                            <div class="text-secondary small">Lost Items</div>
+                            <h3 class="fw-bold mb-0" id="lostCount">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-4">
+                        <div class="stat-card">
+                            <div class="text-secondary small">Found Items</div>
+                            <h3 class="fw-bold mb-0" id="foundCount">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="stat-card">
+                            <div class="text-secondary small">Portal Status</div>
+                            <h5 class="fw-bold text-success mb-0">Connected</h5>
+                        </div>
+                    </div>
+
                 </div>
-                <h5 class="fw-bold">Student ID Card</h5>
-                <p class="text-secondary small">
-                    A student ID card may have been misplaced.
-                </p>
-                <p class="small mb-2">
-                    <strong>Last seen:</strong> Canteen
-                </p>
-                <p class="small mb-3">
-                    <strong>Date:</strong> Sample listing
-                </p>
-                <button type="button"
-                        class="btn btn-outline-primary btn-sm"
-                        onclick="showDemoMessage()">
-                    I Found This
-                </button>
-            </div>
-        </div>
 
-        <div class="col-md-6 item-column"
-             data-type="found"
-             data-search="notebook auditorium">
-            <div class="item-card">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="item-icon">📓</div>
-                    <span class="badge text-bg-success">Found</span>
+                <!-- Search and Filter -->
+                <div class="bg-white rounded-4 p-3 p-md-4 mb-4 border">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label for="searchInput" class="form-label fw-semibold">
+                                Search Items
+                            </label>
+
+                            <input type="search"
+                                   id="searchInput"
+                                   class="form-control"
+                                   placeholder="Search by item or location...">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="typeFilter" class="form-label fw-semibold">
+                                Item Type
+                            </label>
+
+                            <select id="typeFilter" class="form-select">
+                                <option value="all">All Items</option>
+                                <option value="lost">Lost</option>
+                                <option value="found">Found</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="button"
+                                    class="btn btn-primary w-100"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#reportModal">
+                                + Report an Item
+                            </button>
+                        </div>
+
+                    </div>
                 </div>
-                <h5 class="fw-bold">Notebook</h5>
-                <p class="text-secondary small">
-                    A notebook was found near the auditorium.
-                </p>
-                <p class="small mb-2">
-                    <strong>Found at:</strong> Auditorium
-                </p>
-                <p class="small mb-3">
-                    <strong>Date:</strong> Sample listing
-                </p>
-                <button type="button"
-                        class="btn btn-outline-primary btn-sm"
-                        onclick="showDemoMessage()">
-                    This Is Mine
-                </button>
+
+                <!-- Item Cards -->
+                <div class="row g-3" id="itemsContainer">
+
+                    <div class="col-md-6 item-column"
+                         th:each="item : ${items}"
+                         th:attr="data-type=${#strings.toLowerCase(item['type'])},
+                                  data-search=${item['itemName'] + ' ' + item['location'] + ' ' + item['category']}">
+
+                        <div class="item-card">
+
+                            <img class="item-photo"
+                                 th:if="${item['photoUrl'] != null and !#strings.isEmpty(item['photoUrl'])}"
+                                 th:src="${lostFoundServiceUrl + item['photoUrl']}"
+                                 th:alt="${item['itemName']}"
+                                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none');">
+
+                            <div class="photo-placeholder"
+                                 th:classappend="${item['photoUrl'] != null and !#strings.isEmpty(item['photoUrl'])} ? ' d-none' : ''">
+                                <span>📷</span>
+                                <span>Photo unavailable</span>
+                            </div>
+
+                            <div class="item-card-content">
+
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                                    <div class="item-icon">📦</div>
+
+                                    <span class="badge text-bg-danger"
+                                          th:if="${item['type'] == 'LOST'}">
+                                        Lost
+                                    </span>
+
+                                    <span class="badge text-bg-success"
+                                          th:if="${item['type'] == 'FOUND'}">
+                                        Found
+                                    </span>
+
+                                </div>
+
+                                <h5 class="fw-bold"
+                                    th:text="${item['itemName']}">
+                                    Item Name
+                                </h5>
+
+                                <p class="text-secondary small"
+                                   th:text="${item['description']}">
+                                    Item Description
+                                </p>
+
+                                <p class="small mb-2">
+                                    <strong>Category:</strong>
+                                    <span th:text="${item['category']}"></span>
+                                </p>
+
+                                <p class="small mb-2">
+                                    <strong>Location:</strong>
+                                    <span th:text="${item['location']}"></span>
+                                </p>
+
+                                <p class="small mb-0">
+                                    <strong>Status:</strong>
+                                    <span th:text="${item['status']}"></span>
+                                </p>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state mt-3">
+
+                    <h5>No items listed yet</h5>
+
+                    <p class="mb-0">
+                        There are currently no matching Lost &amp; Found items.
+                    </p>
+
+                </div>
+
+                <!-- Service Error -->
+                <div class="alert alert-warning mt-3"
+                     th:if="${lostFoundError != null}"
+                     th:text="${lostFoundError}">
+                </div>
+
+                <!-- Action Message -->
+                <div id="actionMessage"
+                     class="alert d-none mt-3"
+                     role="alert">
+                </div>
+
+                <!-- Privacy Notice -->
+                <div class="alert alert-warning mt-4 small">
+                    <strong>Privacy tip:</strong>
+                    Do not publish passwords, financial details, or sensitive identity
+                    information in a lost-item report.
+                </div>
+
             </div>
-        </div>
 
-    </div>
+            <!-- Footer -->
+            <footer class="student-footer">
+                <span>© SurakshaSetu · Student Portal</span>
+                <span>Smart Campus Guardian</span>
+            </footer>
 
-    <div id="emptyState" class="empty-state mt-3">
-        <h5>No matching items found</h5>
-        <p class="mb-0">Try a different search term or filter.</p>
-    </div>
+        </section>
 
-    <div id="demoAlert"
-         class="alert alert-info mt-4 d-none"
-         role="alert">
-        Demo mode: no report or claim has been submitted.
-        The items shown on this page are sample data.
-    </div>
-
-    <div class="alert alert-warning mt-4 small">
-        <strong>Privacy tip:</strong>
-        Do not publish passwords, financial details, private identity
-        numbers, or other sensitive information in a lost-item report.
-    </div>
+    </main>
 
 </div>
 
 <!-- Report Item Modal -->
-<div class="modal fade" id="reportModal" tabindex="-1"
-     aria-labelledby="reportModalLabel" aria-hidden="true">
+<div class="modal fade"
+     id="reportModal"
+     tabindex="-1"
+     aria-labelledby="reportModalLabel"
+     aria-hidden="true">
+
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
 
             <div class="modal-header">
+
                 <h5 class="modal-title fw-bold" id="reportModalLabel">
                     Report a Lost or Found Item
                 </h5>
+
                 <button type="button"
                         class="btn-close"
                         data-bs-dismiss="modal"
-                        aria-label="Close"></button>
+                        aria-label="Close">
+                </button>
+
             </div>
 
             <form id="reportForm">
+
                 <div class="modal-body">
 
                     <div class="alert alert-info small">
-                        This form is for UI demonstration only.
-                        Your report will not be saved or published.
+                        Submit your lost or found item details here.
+                        Your report will be sent to the Lost &amp; Found service.
                     </div>
 
+                    <!-- Report Type -->
                     <div class="mb-3">
+
                         <label for="itemType" class="form-label">
                             Report Type
                         </label>
-                        <select id="itemType" class="form-select" required>
+
+                        <select id="itemType"
+                                class="form-select"
+                                required>
+
                             <option value="">Select type</option>
-                            <option value="Lost">I lost an item</option>
-                            <option value="Found">I found an item</option>
+                            <option value="LOST">I lost an item</option>
+                            <option value="FOUND">I found an item</option>
+
                         </select>
+
                     </div>
 
+                    <!-- Item Name -->
                     <div class="mb-3">
+
                         <label for="itemName" class="form-label">
                             Item Name
                         </label>
+
                         <input type="text"
                                id="itemName"
                                class="form-control"
                                maxlength="80"
                                placeholder="e.g. Water bottle"
                                required>
+
                     </div>
 
+                    <!-- Category -->
                     <div class="mb-3">
+
+                        <label for="itemCategory" class="form-label">
+                            Category
+                        </label>
+
+                        <select id="itemCategory"
+                                class="form-select"
+                                required>
+
+                            <option value="">Select category</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="ID Card">ID Card</option>
+                            <option value="Books & Stationery">Books &amp; Stationery</option>
+                            <option value="Clothing">Clothing</option>
+                            <option value="Accessories">Accessories</option>
+                            <option value="Other">Other</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Location -->
+                    <div class="mb-3">
+
                         <label for="itemLocation" class="form-label">
                             Location
                         </label>
+
                         <input type="text"
                                id="itemLocation"
                                class="form-control"
                                maxlength="100"
                                placeholder="e.g. Library"
                                required>
+
                     </div>
 
+                    <!-- Description -->
                     <div class="mb-3">
+
                         <label for="itemDescription" class="form-label">
                             Description
                         </label>
+
                         <textarea id="itemDescription"
                                   class="form-control"
                                   rows="3"
                                   maxlength="500"
-                                  placeholder="Describe the item without sensitive details."
+                                  placeholder="Describe the item."
                                   required></textarea>
+
+                    </div>
+
+                    <!-- Photo Upload -->
+                    <div class="mb-3">
+
+                        <label for="itemPhoto" class="form-label fw-semibold">
+                            Item Photo
+                            <span class="text-secondary">(optional)</span>
+                        </label>
+
+                        <div class="image-upload-box">
+
+                            <div class="mb-2 fs-2">📷</div>
+
+                            <p class="small text-secondary mb-3">
+                                Choose a photo of the lost or found item.
+                                JPG, PNG, or WEBP; maximum 5 MB.
+                            </p>
+
+                            <input type="file"
+                                   id="itemPhoto"
+                                   class="form-control"
+                                   accept="image/jpeg,image/png,image/webp">
+
+                            <img id="imagePreview"
+                                 class="image-preview"
+                                 alt="Selected item photo preview">
+
+                            <button type="button"
+                                    id="removePhotoBtn"
+                                    class="btn btn-outline-danger btn-sm mt-2 d-none">
+                                Remove Photo
+                            </button>
+
+                        </div>
+
+                        <div id="photoError"
+                             class="text-danger small mt-2 d-none"
+                             role="alert">
+                        </div>
+
                     </div>
 
                 </div>
 
                 <div class="modal-footer">
+
                     <button type="button"
                             class="btn btn-light"
                             data-bs-dismiss="modal">
                         Cancel
                     </button>
-                    <button type="submit" class="btn btn-primary">
-                        Preview Demo
+
+                    <button type="submit"
+                            id="submitReportBtn"
+                            class="btn btn-primary">
+                        Submit Report
                     </button>
+
                 </div>
+
             </form>
 
         </div>
@@ -383,73 +655,308 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
+
     const searchInput = document.getElementById("searchInput");
     const typeFilter = document.getElementById("typeFilter");
-    const itemColumns = document.querySelectorAll(".item-column");
     const emptyState = document.getElementById("emptyState");
+    const actionMessage = document.getElementById("actionMessage");
 
+    const itemPhoto = document.getElementById("itemPhoto");
+    const imagePreview = document.getElementById("imagePreview");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
+    const photoError = document.getElementById("photoError");
+
+    let selectedPhotoUrl = null;
+
+
+    // Show Message
+    function showMessage(message, type) {
+
+        actionMessage.textContent = message;
+        actionMessage.className = "alert alert-" + type + " mt-3";
+
+        actionMessage.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+
+
+    // Update Lost and Found Counts
+    function updateCounts() {
+
+        const cards = [
+            ...document.querySelectorAll("#itemsContainer .item-column")
+        ];
+
+        document.getElementById("lostCount").textContent =
+            cards.filter(card => card.dataset.type === "lost").length;
+
+        document.getElementById("foundCount").textContent =
+            cards.filter(card => card.dataset.type === "found").length;
+    }
+
+
+    // Search and Filter
     function filterItems() {
+
         const searchText = searchInput.value.trim().toLowerCase();
         const selectedType = typeFilter.value;
+
         let visibleCount = 0;
 
-        itemColumns.forEach(function (item) {
-            const itemType = item.dataset.type;
-            const searchTextForItem = item.dataset.search;
-            const matchesSearch = searchTextForItem.includes(searchText);
+        document.querySelectorAll("#itemsContainer .item-column").forEach(item => {
+
+            const itemSearch = (item.dataset.search || "").toLowerCase();
+
+            const matchesSearch = itemSearch.includes(searchText);
+
             const matchesType =
-                selectedType === "all" || itemType === selectedType;
+                selectedType === "all" || item.dataset.type === selectedType;
+
+            item.style.display =
+                matchesSearch && matchesType ? "" : "none";
 
             if (matchesSearch && matchesType) {
-                item.style.display = "";
                 visibleCount++;
-            } else {
-                item.style.display = "none";
             }
         });
 
-        emptyState.style.display = visibleCount === 0 ? "block" : "none";
+        emptyState.style.display =
+            visibleCount === 0 ? "block" : "none";
+
+        if (visibleCount === 0) {
+            emptyState.querySelector("h5").textContent =
+                "No matching items found";
+
+            emptyState.querySelector("p").textContent =
+                "Try a different search term or filter.";
+        }
     }
 
     searchInput.addEventListener("input", filterItems);
     typeFilter.addEventListener("change", filterItems);
 
-    function showDemoMessage() {
-        document.getElementById("demoAlert").classList.remove("d-none");
-        document.getElementById("demoAlert").scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
+    updateCounts();
+    filterItems();
+
+
+    // Clear Selected Photo
+    function clearSelectedPhoto() {
+
+        itemPhoto.value = "";
+
+        imagePreview.removeAttribute("src");
+        imagePreview.style.display = "none";
+
+        removePhotoBtn.classList.add("d-none");
+
+        photoError.textContent = "";
+        photoError.classList.add("d-none");
+
+        if (selectedPhotoUrl) {
+
+            URL.revokeObjectURL(selectedPhotoUrl);
+            selectedPhotoUrl = null;
+        }
     }
 
-    document.getElementById("reportForm").addEventListener("submit", function (event) {
-        event.preventDefault();
 
-        const type = document.getElementById("itemType").value;
-        const name = document.getElementById("itemName").value.trim();
-        const location = document.getElementById("itemLocation").value.trim();
-        const description = document.getElementById("itemDescription").value.trim();
+    // Image Preview and Validation
+    itemPhoto.addEventListener("change", function () {
 
-        if (!type || !name || !location || !description) {
+        photoError.textContent = "";
+        photoError.classList.add("d-none");
+
+        const file = this.files && this.files[0];
+
+        if (!file) {
+            clearSelectedPhoto();
             return;
         }
 
-        const modalElement = document.getElementById("reportModal");
-        bootstrap.Modal.getOrCreateInstance(modalElement).hide();
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
 
-        document.getElementById("demoAlert").textContent =
-            "Demo preview: " + type + " item — " + name +
-            ", location: " + location +
-            ". No report has been saved or published.";
+            clearSelectedPhoto();
 
-        document.getElementById("demoAlert").classList.remove("d-none");
-        document.getElementById("demoAlert").scrollIntoView({
-            behavior: "smooth",
-            block: "center"
+            photoError.textContent =
+                "Please select a JPG, PNG, or WEBP image.";
+
+            photoError.classList.remove("d-none");
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+
+            clearSelectedPhoto();
+
+            photoError.textContent =
+                "Photo size must be 5 MB or less.";
+
+            photoError.classList.remove("d-none");
+            return;
+        }
+
+        if (selectedPhotoUrl) {
+            URL.revokeObjectURL(selectedPhotoUrl);
+        }
+
+        selectedPhotoUrl = URL.createObjectURL(file);
+
+        imagePreview.src = selectedPhotoUrl;
+        imagePreview.style.display = "block";
+
+        removePhotoBtn.classList.remove("d-none");
+    });
+
+    removePhotoBtn.addEventListener("click", clearSelectedPhoto);
+
+
+    // Read API Error
+    async function readError(response) {
+
+        try {
+
+            const body = await response.json();
+
+            return body.message ||
+                   body.detail ||
+                   body.error ||
+                   "Request failed.";
+
+        } catch (error) {
+
+            return "Request failed. Please try again.";
+        }
+    }
+
+
+    // Submit Lost and Found Report
+    document.getElementById("reportForm")
+        .addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const submitButton =
+                document.getElementById("submitReportBtn");
+
+            const type =
+                document.getElementById("itemType").value;
+
+            const itemName =
+                document.getElementById("itemName").value.trim();
+
+            const category =
+                document.getElementById("itemCategory").value;
+
+            const location =
+                document.getElementById("itemLocation").value.trim();
+
+            const description =
+                document.getElementById("itemDescription").value.trim();
+
+            if (!type || !itemName || !category || !location || !description) {
+
+                showMessage(
+                    "Please fill in all required fields.",
+                    "warning"
+                );
+
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Submitting...";
+
+            try {
+
+                let photoUrl = null;
+
+                const file = itemPhoto.files && itemPhoto.files[0];
+
+
+                // Upload Image
+                if (file) {
+
+                    const formData = new FormData();
+
+                    formData.append("file", file);
+
+                    const uploadResponse = await fetch(
+                        "/student-portal/lost-found/upload-image",
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
+
+                    if (!uploadResponse.ok) {
+                        throw new Error(await readError(uploadResponse));
+                    }
+
+                    const uploadResult = await uploadResponse.json();
+
+                    photoUrl = uploadResult.imageUrl;
+                }
+
+
+                // Submit Item Details
+                const response = await fetch(
+                    "/student-portal/lost-found/submit",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            type: type,
+                            itemName: itemName,
+                            category: category,
+                            location: location,
+                            description: description,
+                            photoUrl: photoUrl
+                        })
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(await readError(response));
+                }
+
+                bootstrap.Modal.getOrCreateInstance(
+                    document.getElementById("reportModal")
+                ).hide();
+
+                this.reset();
+
+                clearSelectedPhoto();
+
+                showMessage(
+                    "Your Lost & Found report was submitted successfully.",
+                    "success"
+                );
+
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+
+            } catch (error) {
+
+                showMessage(
+                    error.message || "Unable to submit the report.",
+                    "danger"
+                );
+
+            } finally {
+
+                submitButton.disabled = false;
+                submitButton.textContent = "Submit Report";
+            }
+
         });
 
-        this.reset();
-    });
 </script>
 
 </body>
