@@ -73,12 +73,24 @@
             </div>
 
             <div class="topbar-user">
-                <div class="user-avatar">S</div>
-                <div>
-                    <strong>Student</strong>
-                    <small>Student Account</small>
-                </div>
+
+            <img th:if="${student.photo != null and !student.photo.isBlank()}"
+                th:src="@{/api/student/{id}/photo(id=${student.id})}"
+                alt="Student Profile"
+                style="width:36px; height:36px; object-fit:cover; border-radius:50%;">
+
+            <div class="user-avatar"
+                th:unless="${student.photo != null and !student.photo.isBlank()}"
+                th:text="${student.firstName.substring(0,1).toUpperCase()}">
+                S
             </div>
+
+            <div>
+                <strong th:text="${studentName}">Student Name</strong>
+                <small>Student Account</small>
+            </div>
+
+        </div>
         </header>
 
         <section class="student-content">
@@ -86,7 +98,7 @@
             <div class="dashboard-welcome">
                 <div>
                     <span class="eyebrow">STUDENT OVERVIEW</span>
-                    <h1>Welcome back, Student! <span>👋</span></h1>
+                    <h1>Welcome back, <span th:text="${student.firstName}">Student</span>!<span>👋</span></h1>
                     <p>Manage your campus services and stay informed.</p>
                 </div>
 

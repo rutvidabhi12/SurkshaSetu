@@ -66,7 +66,34 @@ public class StudentPortalController {
 
     // Student Dashboard
     @GetMapping("/student-portal/dashboard")
-    public String studentDashboard() {
+    public String studentDashboard(HttpSession session, Model model) {
+
+        Long studentId = (Long) session.getAttribute("STUDENT_ID");
+
+        if (studentId == null) {
+            return "redirect:/student-portal/login";
+        }
+
+        Student student = studentRepository.findById(studentId)
+                .orElse(null);
+
+        if (student == null) {
+            session.invalidate();
+            return "redirect:/student-portal/login";
+        }
+
+        String studentName = student.getFirstName();
+
+        if (student.getMiddleName() != null
+                && !student.getMiddleName().isBlank()) {
+            studentName += " " + student.getMiddleName();
+        }
+
+        studentName += " " + student.getLastName();
+
+        model.addAttribute("student", student);
+        model.addAttribute("studentName", studentName);
+
         return "student-portal/dashboard";
     }
 
