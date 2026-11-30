@@ -1,5 +1,7 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,7 +20,9 @@
             --muted: #64748b;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             margin: 0;
@@ -47,7 +51,9 @@
             margin-bottom: 5px;
         }
 
-        .muted { color: var(--muted); }
+        .muted {
+            color: var(--muted);
+        }
 
         .profile-icon {
             width: 44px;
@@ -95,8 +101,8 @@
         }
 
         .badge-status {
-            background: #fef3c7;
-            color: #92400e;
+            background: #dbeafe;
+            color: #1d4ed8;
         }
 
         .priority {
@@ -130,6 +136,47 @@
             line-height: 1.8;
             font-size: 14px;
             overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-assigned {
+            background: #eee7ff;
+            color: #6841c6;
+        }
+
+        .status-progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-resolved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .priority-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .priority-low {
+            background: #dcfce7;
+            color: #166534;
         }
 
         .timeline-item {
@@ -154,6 +201,7 @@
             margin: 5px 0 0;
             font-size: 13px;
             color: var(--muted);
+            overflow-wrap: anywhere;
         }
 
         .btn-primary {
@@ -167,29 +215,44 @@
         }
 
         @media (max-width: 576px) {
-            .main { padding: 18px 13px; }
+            .main {
+                padding: 18px 13px;
+            }
 
-            .topbar h2 { font-size: 21px; }
+            .topbar h2 {
+                font-size: 21px;
+            }
 
-            .card-box { padding: 18px; }
+            .card-box {
+                padding: 18px;
+            }
 
-            .complaint-title h3 { font-size: 19px; }
+            .complaint-title h3 {
+                font-size: 19px;
+            }
 
-            .complaint-actions .btn { width: 100%; }
+            .complaint-actions .btn {
+                width: 100%;
+            }
 
-            .description { padding: 13px; }
+            .description {
+                padding: 13px;
+            }
         }
     </style>
 </head>
 
 <body>
+
 <main class="main">
 
     <!-- Page Header -->
     <div class="topbar">
         <div>
             <h2>Complaint Details</h2>
-            <div class="muted">View complete information about this complaint.</div>
+            <div class="muted">
+                View complete information about this complaint.
+            </div>
         </div>
 
         <div class="profile-icon">
@@ -197,250 +260,279 @@
         </div>
     </div>
 
+    <!-- Back Button -->
     <div class="mb-4">
         <a href="/faculty-portal/complaints"
            class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left"></i> Back to My Complaints
+            <i class="bi bi-arrow-left"></i>
+            Back to My Complaints
         </a>
     </div>
 
-    <!-- Complaint Summary -->
-    <section class="card-box">
-        <div class="complaint-title">
-            <div>
-                <div class="muted small">
-                    COMPLAINT ID: <strong id="complaintId">CMP-1001</strong>
-                </div>
-
-                <h3 id="complaintTitle">Classroom Projector Not Working</h3>
-
-                <div class="muted small">
-                    <i class="bi bi-calendar3"></i>
-                    Submitted on <span id="submittedDate">25 October 2026</span>
-                </div>
-            </div>
-
-            <div class="d-flex gap-2 flex-wrap">
-                <span class="priority" id="priorityBadge">High Priority</span>
-                <span class="badge-status" id="statusBadge">In Progress</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- Student Information -->
-    <section class="card-box">
-        <h5 class="section-title">
-            <i class="bi bi-person-lines-fill text-primary me-2"></i>
-            Student Information
+    <!-- Error Message -->
+    <div th:if="${detailsError != null}"
+         class="alert alert-warning">
+        <h5>
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Complaint Details
         </h5>
 
-        <div class="row g-4">
-            <div class="col-md-6">
-                <div class="detail-label">Student Name</div>
-                <div class="detail-value" id="studentName">Rahul Patel</div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="detail-label">Student ID</div>
-                <div class="detail-value" id="studentId">STU-2024-001</div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="detail-label">Department</div>
-                <div class="detail-value" id="department">Computer Applications</div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="detail-label">Course / Semester</div>
-                <div class="detail-value" id="course">MCA / Semester 2</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Complaint Information -->
-    <section class="card-box">
-        <h5 class="section-title">
-            <i class="bi bi-file-text text-primary me-2"></i>
-            Complaint Information
-        </h5>
-
-        <div class="row g-4 mb-4">
-            <div class="col-md-6">
-                <div class="detail-label">Category</div>
-                <div class="detail-value" id="category">Classroom Equipment</div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="detail-label">Location</div>
-                <div class="detail-value" id="location">Computer Lab - Block A</div>
-            </div>
-        </div>
-
-        <div class="detail-label">Description</div>
-        <div class="description" id="description">
-            The projector in our classroom is not working properly.
-            Kindly arrange an inspection and repair as soon as possible.
-        </div>
-    </section>
-
-    <!-- Complaint Activity -->
-    <section class="card-box">
-        <h5 class="section-title">
-            <i class="bi bi-clock-history text-primary me-2"></i>
-            Complaint Activity
-        </h5>
-
-        <div class="timeline-item">
-            <div class="timeline-icon">
-                <i class="bi bi-plus-circle"></i>
-            </div>
-            <div>
-                <strong class="small">Complaint Submitted</strong>
-                <p id="activityDate">25 October 2026 · 10:30 AM</p>
-            </div>
-        </div>
-
-        <div class="timeline-item">
-            <div class="timeline-icon">
-                <i class="bi bi-person-check"></i>
-            </div>
-            <div>
-                <strong class="small">Assigned to Faculty</strong>
-                <p>Complaint assigned for review.</p>
-            </div>
-        </div>
-
-        <div class="timeline-item mb-0">
-            <div class="timeline-icon">
-                <i class="bi bi-arrow-repeat"></i>
-            </div>
-            <div>
-                <strong class="small" id="activityStatus">Current Status: In Progress</strong>
-                <p>This activity is sample data for UI testing.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Actions -->
-    <div class="complaint-actions d-flex flex-wrap gap-2 mb-4">
-        <a id="updateButton"
-           href="/faculty-portal/update-complaint?id=CMP-1001"
-           class="btn btn-primary">
-            <i class="bi bi-pencil-square me-1"></i> Update Complaint
-        </a>
+        <p class="mb-2" th:text="${detailsError}"></p>
 
         <a href="/faculty-portal/complaints"
-           class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Back to Complaints
+           class="btn btn-primary btn-sm">
+            Back to My Complaints
         </a>
     </div>
 
-    <div class="alert alert-info small">
-        <i class="bi bi-info-circle me-1"></i>
-        This page currently displays sample data and is not connected to the database.
+    <!-- Actual Complaint Details -->
+    <div th:if="${complaint != null}">
+
+        <!-- Complaint Summary -->
+        <section class="card-box">
+
+            <div class="complaint-title">
+
+                <div>
+                    <div class="muted small">
+                        COMPLAINT ID:
+                        <strong th:text="${'CMP-' + complaint.id}">
+                            CMP-1
+                        </strong>
+                    </div>
+
+                    <h3 th:text="${complaint.title}">
+                        Complaint Title
+                    </h3>
+
+                    <div class="muted small">
+                        <i class="bi bi-calendar3"></i>
+                        Submitted on
+                        <span th:text="${complaint.createdAt}">
+                            Date
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap">
+
+                    <span class="priority"
+                          th:classappend="${
+                            complaint.priority == 'HIGH' ? ' priority-high' :
+                            complaint.priority == 'MEDIUM' ? ' priority-medium' :
+                            ' priority-low'
+                          }"
+                          th:text="${complaint.priority + ' Priority'}">
+                        Priority
+                    </span>
+
+                    <span class="badge-status"
+                          th:classappend="${
+                            complaint.status == 'PENDING' ? ' status-pending' :
+                            complaint.status == 'ASSIGNED' ? ' status-assigned' :
+                            complaint.status == 'IN_PROGRESS' ? ' status-progress' :
+                            complaint.status == 'RESOLVED' ? ' status-resolved' :
+                            ' status-rejected'
+                          }"
+                          th:text="${#strings.replace(complaint.status, '_', ' ')}">
+                        Status
+                    </span>
+
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Student Information -->
+        <section class="card-box">
+
+            <h5 class="section-title">
+                <i class="bi bi-person-lines-fill text-primary me-2"></i>
+                Student Information
+            </h5>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="detail-label">Student Name</div>
+                    <div class="detail-value" th:text="${studentName}">
+                        Student Name
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Student Database ID</div>
+                    <div class="detail-value" th:text="${complaint.studentId}">
+                        Student ID
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Enrollment Number</div>
+                    <div class="detail-value" th:text="${enrollmentNo}">
+                        Enrollment No
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Department ID</div>
+                    <div class="detail-value"
+                         th:text="${complaint.departmentId != null ? complaint.departmentId : 'Not available'}">
+                        Department
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Complaint Information -->
+        <section class="card-box">
+
+            <h5 class="section-title">
+                <i class="bi bi-file-text text-primary me-2"></i>
+                Complaint Information
+            </h5>
+
+            <div class="row g-4 mb-4">
+
+                <div class="col-md-6">
+                    <div class="detail-label">Category</div>
+                    <div class="detail-value" th:text="${complaint.category}">
+                        Category
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">Assigned Faculty ID</div>
+                    <div class="detail-value"
+                         th:text="${complaint.assignedFacultyId}">
+                        Faculty ID
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="detail-label">Description</div>
+
+            <div class="description"
+                 th:text="${complaint.description}">
+                Complaint Description
+            </div>
+
+            <!-- Complaint Photo -->
+            <div th:if="${complaint.photoUrl != null
+                         and !#strings.isEmpty(complaint.photoUrl)}"
+                 class="mt-4">
+
+                <div class="detail-label">Attached Photo</div>
+
+                <a th:href="${complaint.photoUrl}"
+                   target="_blank"
+                   class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-image me-1"></i>
+                    View Complaint Photo
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- Resolution Information -->
+        <section class="card-box"
+                 th:if="${complaint.resolutionNote != null
+                         or complaint.rejectionReason != null}">
+
+            <h5 class="section-title">
+                <i class="bi bi-info-circle text-primary me-2"></i>
+                Resolution Information
+            </h5>
+
+            <div th:if="${complaint.resolutionNote != null}">
+                <div class="detail-label">Resolution Note</div>
+                <div class="description"
+                     th:text="${complaint.resolutionNote}">
+                </div>
+            </div>
+
+            <div th:if="${complaint.rejectionReason != null}">
+                <div class="detail-label">Rejection Reason</div>
+                <div class="description"
+                     th:text="${complaint.rejectionReason}">
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Complaint Activity -->
+        <section class="card-box">
+
+            <h5 class="section-title">
+                <i class="bi bi-clock-history text-primary me-2"></i>
+                Complaint Activity
+            </h5>
+
+            <div class="timeline-item">
+
+                <div class="timeline-icon">
+                    <i class="bi bi-plus-circle"></i>
+                </div>
+
+                <div>
+                    <strong class="small">Complaint Submitted</strong>
+                    <p th:text="${complaint.createdAt}">
+                        Created Date
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="timeline-item mb-0">
+
+                <div class="timeline-icon">
+                    <i class="bi bi-arrow-repeat"></i>
+                </div>
+
+                <div>
+                    <strong class="small">
+                        Current Status:
+                        <span th:text="${#strings.replace(complaint.status, '_', ' ')}">
+                            Status
+                        </span>
+                    </strong>
+
+                    <p>
+                        Last updated:
+                        <span th:text="${complaint.updatedAt}">
+                            Updated Date
+                        </span>
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Actions -->
+        <div class="complaint-actions d-flex flex-wrap gap-2 mb-4">
+
+            <a th:href="@{/faculty-portal/update-complaint(id=${complaint.id})}"
+               class="btn btn-primary">
+                <i class="bi bi-pencil-square me-1"></i>
+                Update Complaint
+            </a>
+
+            <a href="/faculty-portal/complaints"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Complaints
+            </a>
+
+        </div>
+
     </div>
 
 </main>
-
-<script>
-    const complaints = {
-        "CMP-1001": {
-            title: "Classroom Projector Not Working",
-            date: "25 October 2026",
-            student: "Rahul Patel",
-            studentId: "STU-2024-001",
-            department: "Computer Applications",
-            course: "MCA / Semester 2",
-            category: "Classroom Equipment",
-            location: "Computer Lab - Block A",
-            priority: "High",
-            status: "In Progress",
-            description: "The projector in our classroom is not working properly. The screen remains blank during lectures, making it difficult for students to follow presentations. Kindly arrange an inspection and repair as soon as possible."
-        },
-        "CMP-1002": {
-            title: "Library Wi-Fi Connectivity Issue",
-            date: "24 October 2026",
-            student: "Priya Shah",
-            studentId: "STU-2024-014",
-            department: "Computer Applications",
-            course: "MCA / Semester 2",
-            category: "Network",
-            location: "Central Library",
-            priority: "Medium",
-            status: "Pending",
-            description: "The Wi-Fi connection in the central library disconnects frequently. Students are unable to access online learning resources consistently."
-        },
-        "CMP-1003": {
-            title: "Water Cooler Needs Repair",
-            date: "23 October 2026",
-            student: "Amit Joshi",
-            studentId: "STU-2024-028",
-            department: "Computer Applications",
-            course: "MCA / Semester 2",
-            category: "Maintenance",
-            location: "Block B - Ground Floor",
-            priority: "Low",
-            status: "Resolved",
-            description: "The water cooler on the ground floor was not cooling water properly. Please inspect and maintain the equipment."
-        }
-    };
-
-    const params = new URLSearchParams(window.location.search);
-    const requestedId = params.get("id") || "CMP-1001";
-    const complaint = complaints[requestedId];
-
-    if (complaint) {
-        document.getElementById("complaintId").textContent = requestedId;
-        document.getElementById("complaintTitle").textContent = complaint.title;
-        document.getElementById("submittedDate").textContent = complaint.date;
-        document.getElementById("studentName").textContent = complaint.student;
-        document.getElementById("studentId").textContent = complaint.studentId;
-        document.getElementById("department").textContent = complaint.department;
-        document.getElementById("course").textContent = complaint.course;
-        document.getElementById("category").textContent = complaint.category;
-        document.getElementById("location").textContent = complaint.location;
-        document.getElementById("description").textContent = complaint.description;
-
-        const priorityBadge = document.getElementById("priorityBadge");
-        priorityBadge.textContent = complaint.priority + " Priority";
-
-        const statusBadge = document.getElementById("statusBadge");
-        statusBadge.textContent = complaint.status;
-        document.getElementById("activityStatus").textContent =
-            "Current Status: " + complaint.status;
-
-        if (complaint.status === "Resolved") {
-            statusBadge.style.background = "#dcfce7";
-            statusBadge.style.color = "#166534";
-        } else if (complaint.status === "Pending") {
-            statusBadge.style.background = "#dbeafe";
-            statusBadge.style.color = "#1d4ed8";
-        }
-
-        if (complaint.priority === "Low") {
-            priorityBadge.style.background = "#dcfce7";
-            priorityBadge.style.color = "#166534";
-        } else if (complaint.priority === "Medium") {
-            priorityBadge.style.background = "#fef3c7";
-            priorityBadge.style.color = "#92400e";
-        }
-
-        document.getElementById("activityDate").textContent =
-            complaint.date + " · Sample activity";
-
-        document.getElementById("updateButton").href =
-            "/faculty-portal/update-complaint?id=" + encodeURIComponent(requestedId);
-    } else {
-        document.querySelector(".main").innerHTML = `
-            <div class="alert alert-warning">
-                <h4>Complaint not found</h4>
-                <p>This complaint ID is not available in the demo data.</p>
-                <a href="/faculty-portal/complaints" class="btn btn-primary">
-                    Back to My Complaints
-                </a>
-            </div>`;
-    }
-</script>
 
 </body>
 </html>

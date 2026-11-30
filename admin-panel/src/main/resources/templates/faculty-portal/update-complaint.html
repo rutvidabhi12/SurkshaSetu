@@ -1,5 +1,7 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -141,11 +143,13 @@
             margin-top: 6px;
         }
 
+        .conditional-field {
+            display: none;
+        }
+
         @media (max-width: 576px) {
             .main { padding: 18px 13px; }
-
             .topbar h2 { font-size: 21px; }
-
             .card-box { padding: 18px; }
 
             .form-actions .btn {
@@ -156,13 +160,16 @@
 </head>
 
 <body>
+
 <main class="main">
 
     <!-- Header -->
     <div class="topbar">
         <div>
             <h2>Update Complaint</h2>
-            <div class="muted">Review the complaint and update its status.</div>
+            <div class="muted">
+                Review the complaint and update its status.
+            </div>
         </div>
 
         <div class="profile-icon">
@@ -170,251 +177,297 @@
         </div>
     </div>
 
+    <!-- Error Message -->
+    <div th:if="${updateError != null}"
+         class="alert alert-danger"
+         th:text="${updateError}">
+    </div>
+
     <!-- Back Button -->
     <div class="mb-4">
-        <a id="backButton"
-           href="/faculty-portal/complaint-details?id=CMP-1001"
+        <a th:if="${complaint != null}"
+           th:href="@{/faculty-portal/complaint-details(id=${complaint.id})}"
            class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left"></i> Back to Complaint Details
+            <i class="bi bi-arrow-left"></i>
+            Back to Complaint Details
+        </a>
+
+        <a th:if="${complaint == null}"
+           href="/faculty-portal/complaints"
+           class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i>
+            Back to My Complaints
         </a>
     </div>
 
-    <!-- Complaint Summary -->
-    <section class="card-box">
-        <h5 class="section-title">
-            <i class="bi bi-file-earmark-text text-primary me-2"></i>
-            Complaint Summary
-        </h5>
+    <!-- No Complaint -->
+    <div th:if="${complaint == null and updateError == null}"
+         class="alert alert-warning">
+        Complaint details are not available.
+        <a href="/faculty-portal/complaints">Back to My Complaints</a>
+    </div>
 
-        <div class="row g-4">
-            <div class="col-md-6">
-                <div class="summary-label">Complaint ID</div>
-                <div class="summary-value" id="complaintId">CMP-1001</div>
-            </div>
+    <div th:if="${complaint != null}">
 
-            <div class="col-md-6">
-                <div class="summary-label">Current Status</div>
-                <span class="status-badge" id="currentStatus">In Progress</span>
-            </div>
+        <!-- Complaint Summary -->
+        <section class="card-box">
 
-            <div class="col-12">
-                <div class="summary-label">Complaint Title</div>
-                <div class="summary-value" id="complaintTitle">
-                    Classroom Projector Not Working
-                </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="summary-label">Student Name</div>
-                <div class="summary-value" id="studentName">Rahul Patel</div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="summary-label">Category</div>
-                <div class="summary-value" id="category">Classroom Equipment</div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Update Form -->
-    <section class="card-box">
-        <h5 class="section-title">
-            <i class="bi bi-pencil-square text-primary me-2"></i>
-            Update Complaint Information
-        </h5>
-
-        <form id="updateForm">
+            <h5 class="section-title">
+                <i class="bi bi-file-earmark-text text-primary me-2"></i>
+                Complaint Summary
+            </h5>
 
             <div class="row g-4">
 
                 <div class="col-md-6">
-                    <label for="status" class="form-label">
-                        Complaint Status <span class="text-danger">*</span>
-                    </label>
-
-                    <select id="status" class="form-select" required>
-                        <option value="Pending">Pending</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Resolved">Resolved</option>
-                        <option value="Rejected">Rejected</option>
-                    </select>
+                    <div class="summary-label">Complaint ID</div>
+                    <div class="summary-value"
+                         th:text="${'CMP-' + complaint.id}">
+                        CMP-1
+                    </div>
                 </div>
 
                 <div class="col-md-6">
-                    <label for="priority" class="form-label">
-                        Priority <span class="text-danger">*</span>
-                    </label>
-
-                    <select id="priority" class="form-select" required>
-                        <option value="Low">Low</option>
-                        <option value="Medium">Medium</option>
-                        <option value="High">High</option>
-                    </select>
+                    <div class="summary-label">Current Status</div>
+                    <span class="status-badge"
+                          th:text="${#strings.replace(complaint.status, '_', ' ')}">
+                        Status
+                    </span>
                 </div>
 
                 <div class="col-12">
-                    <label for="remarks" class="form-label">
-                        Faculty Remarks <span class="text-danger">*</span>
-                    </label>
+                    <div class="summary-label">Complaint Title</div>
+                    <div class="summary-value"
+                         th:text="${complaint.title}">
+                        Complaint Title
+                    </div>
+                </div>
 
-                    <textarea id="remarks"
-                              class="form-control"
-                              placeholder="Enter the action taken, current progress, or reason for the status..."
-                              maxlength="1000"
-                              required></textarea>
+                <div class="col-md-6">
+                    <div class="summary-label">Student Name</div>
+                    <div class="summary-value"
+                         th:text="${studentName}">
+                        Student Name
+                    </div>
+                </div>
 
-                    <div class="help-text">
-                        Provide a clear update for this complaint (maximum 1000 characters).
+                <div class="col-md-6">
+                    <div class="summary-label">Category</div>
+                    <div class="summary-value"
+                         th:text="${complaint.category}">
+                        Category
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="summary-label">Priority</div>
+                    <div class="summary-value"
+                         th:text="${complaint.priority}">
+                        Priority
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="summary-label">Submitted On</div>
+                    <div class="summary-value"
+                         th:text="${complaint.createdAt}">
+                        Date
                     </div>
                 </div>
 
             </div>
+        </section>
 
-            <hr class="my-4">
+        <!-- Update Form -->
+        <section class="card-box">
 
-            <div class="form-actions d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-check-circle me-1"></i> Save Changes
-                </button>
+            <h5 class="section-title">
+                <i class="bi bi-pencil-square text-primary me-2"></i>
+                Update Complaint Information
+            </h5>
 
-                <a id="cancelButton"
-                   href="/faculty-portal/complaint-details?id=CMP-1001"
-                   class="btn btn-outline-secondary">
-                    Cancel
-                </a>
-            </div>
+            <form th:action="@{/faculty-portal/update-complaint}"
+                  method="post"
+                  id="updateForm">
 
-        </form>
-    </section>
+                <input type="hidden"
+                       name="id"
+                       th:value="${complaint.id}">
 
-    <div class="alert alert-info small">
-        <i class="bi bi-info-circle me-1"></i>
-        Demo mode: changes are saved in this browser only. They are not saved to the database.
+                <div class="row g-4">
+
+                    <!-- Status -->
+                    <div class="col-md-6">
+
+                        <label for="status" class="form-label">
+                            Complaint Status
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <select id="status"
+                                name="status"
+                                class="form-select"
+                                required>
+
+                            <option value="PENDING"
+                                    th:selected="${complaint.status == 'PENDING'}">
+                                Pending
+                            </option>
+
+                            <option value="ASSIGNED"
+                                    th:selected="${complaint.status == 'ASSIGNED'}">
+                                Assigned
+                            </option>
+
+                            <option value="IN_PROGRESS"
+                                    th:selected="${complaint.status == 'IN_PROGRESS'}">
+                                In Progress
+                            </option>
+
+                            <option value="RESOLVED"
+                                    th:selected="${complaint.status == 'RESOLVED'}">
+                                Resolved
+                            </option>
+
+                            <option value="REJECTED"
+                                    th:selected="${complaint.status == 'REJECTED'}">
+                                Rejected
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <!-- Resolution Note -->
+                    <div class="col-12 conditional-field"
+                         id="resolutionField">
+
+                        <label for="resolutionNote" class="form-label">
+                            Resolution Note
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <textarea id="resolutionNote"
+                                  name="resolutionNote"
+                                  class="form-control"
+                                  maxlength="1000"
+                                  placeholder="Explain how the complaint was resolved..."
+                                  th:text="${complaint.resolutionNote}"></textarea>
+
+                        <div class="help-text">
+                            Required when status is Resolved.
+                        </div>
+                    </div>
+
+                    <!-- Rejection Reason -->
+                    <div class="col-12 conditional-field"
+                         id="rejectionField">
+
+                        <label for="rejectionReason" class="form-label">
+                            Rejection Reason
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <textarea id="rejectionReason"
+                                  name="rejectionReason"
+                                  class="form-control"
+                                  maxlength="1000"
+                                  placeholder="Explain why this complaint is being rejected..."
+                                  th:text="${complaint.rejectionReason}"></textarea>
+
+                        <div class="help-text">
+                            Required when status is Rejected.
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="alert alert-info small mb-0">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Resolution Note and Rejection Reason are required
+                            only for their respective statuses.
+                        </div>
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <div class="form-actions d-flex flex-wrap gap-2">
+
+                    <button type="submit" class="btn btn-primary"
+                            id="saveButton">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Save Changes
+                    </button>
+
+                    <a th:href="@{/faculty-portal/complaint-details(id=${complaint.id})}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+        </section>
+
     </div>
 
 </main>
 
 <script>
-    // Sample data for UI testing only.
-    const complaints = {
-        "CMP-1001": {
-            title: "Classroom Projector Not Working",
-            student: "Rahul Patel",
-            category: "Classroom Equipment",
-            status: "In Progress",
-            priority: "High",
-            remarks: ""
-        },
-        "CMP-1002": {
-            title: "Library Wi-Fi Connectivity Issue",
-            student: "Priya Shah",
-            category: "Network",
-            status: "Pending",
-            priority: "Medium",
-            remarks: ""
-        },
-        "CMP-1003": {
-            title: "Water Cooler Needs Repair",
-            student: "Amit Joshi",
-            category: "Maintenance",
-            status: "Resolved",
-            priority: "Low",
-            remarks: ""
-        }
-    };
-
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get("id") || "CMP-1001";
-    const complaint = complaints[id];
-
     const statusSelect = document.getElementById("status");
-    const prioritySelect = document.getElementById("priority");
-    const remarksInput = document.getElementById("remarks");
+    const resolutionField = document.getElementById("resolutionField");
+    const rejectionField = document.getElementById("rejectionField");
+
+    const resolutionNote = document.getElementById("resolutionNote");
+    const rejectionReason = document.getElementById("rejectionReason");
+
+    function updateConditionalFields() {
+
+        if (!statusSelect) return;
+
+        const status = statusSelect.value;
+
+        resolutionField.style.display =
+            status === "RESOLVED" ? "block" : "none";
+
+        rejectionField.style.display =
+            status === "REJECTED" ? "block" : "none";
+
+        resolutionNote.required = status === "RESOLVED";
+        rejectionReason.required = status === "REJECTED";
+    }
+
+    if (statusSelect) {
+        statusSelect.addEventListener("change", updateConditionalFields);
+        updateConditionalFields();
+    }
+
     const form = document.getElementById("updateForm");
 
-    function setNavigationLinks() {
-        const detailsUrl =
-            "/faculty-portal/complaint-details?id=" + encodeURIComponent(id);
+    if (form) {
+        form.addEventListener("submit", function(event) {
 
-        document.getElementById("backButton").href = detailsUrl;
-        document.getElementById("cancelButton").href = detailsUrl;
-    }
+            const status = statusSelect.value;
 
-    function loadSavedDemoUpdate() {
-        try {
-            const saved = JSON.parse(
-                localStorage.getItem("facultyComplaintUpdates") || "{}"
-            );
-
-            if (saved[id]) {
-                complaint.status = saved[id].status;
-                complaint.priority = saved[id].priority;
-                complaint.remarks = saved[id].remarks;
-            }
-        } catch (error) {
-            console.warn("Could not load demo updates.", error);
-        }
-    }
-
-    if (!complaint) {
-        document.querySelector(".main").innerHTML = `
-            <div class="alert alert-warning">
-                <h4>Complaint not found</h4>
-                <p>This complaint ID is not available in the demo data.</p>
-                <a href="/faculty-portal/complaints" class="btn btn-primary">
-                    Back to My Complaints
-                </a>
-            </div>`;
-    } else {
-        loadSavedDemoUpdate();
-
-        document.getElementById("complaintId").textContent = id;
-        document.getElementById("complaintTitle").textContent = complaint.title;
-        document.getElementById("studentName").textContent = complaint.student;
-        document.getElementById("category").textContent = complaint.category;
-        document.getElementById("currentStatus").textContent = complaint.status;
-
-        statusSelect.value = complaint.status;
-        prioritySelect.value = complaint.priority;
-        remarksInput.value = complaint.remarks || "";
-
-        setNavigationLinks();
-
-        form.addEventListener("submit", function (event) {
-            event.preventDefault();
-
-            const updated = {
-                status: statusSelect.value,
-                priority: prioritySelect.value,
-                remarks: remarksInput.value.trim()
-            };
-
-            if (!updated.remarks) {
-                remarksInput.focus();
-                alert("Please enter Faculty Remarks.");
+            if (status === "RESOLVED" &&
+                !resolutionNote.value.trim()) {
+                event.preventDefault();
+                alert("Please enter Resolution Note.");
+                resolutionNote.focus();
                 return;
             }
 
-            try {
-                const saved = JSON.parse(
-                    localStorage.getItem("facultyComplaintUpdates") || "{}"
-                );
-
-                saved[id] = updated;
-                localStorage.setItem(
-                    "facultyComplaintUpdates",
-                    JSON.stringify(saved)
-                );
-
-                alert("Demo update saved in this browser.");
-
-                window.location.href =
-                    "/faculty-portal/complaint-details?id=" +
-                    encodeURIComponent(id);
-
-            } catch (error) {
-                alert("Could not save the demo update in this browser.");
+            if (status === "REJECTED" &&
+                !rejectionReason.value.trim()) {
+                event.preventDefault();
+                alert("Please enter Rejection Reason.");
+                rejectionReason.focus();
+                return;
             }
+
+            document.getElementById("saveButton").disabled = true;
+            document.getElementById("saveButton").innerHTML =
+                '<span class="spinner-border spinner-border-sm me-1"></span> Saving...';
         });
     }
 </script>
